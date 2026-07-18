@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalentMatch — JD-to-candidate matching</title>
+<script>
+  document.documentElement.dataset.theme =
+    localStorage.getItem("nvt.theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="suite-link" href="../index.html">&larr; NVT Ops Suite</a>
+    <div class="app-title">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="7" cy="10" r="5.5" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="13" cy="10" r="5.5" fill="none" stroke="var(--accent)" stroke-width="2" opacity="0.55"/>
+      </svg>
+      TalentMatch
+    </div>
+    <span class="app-tag">Concept demo</span>
+    <span class="spacer"></span>
+    <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">&#9680;</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="page-head">
+    <h1>Match the JD to the right talent — in seconds</h1>
+    <p class="subtitle">NVT recruiters manually match global clients to specialized Philippine-based talent.
+    TalentMatch parses a pasted job description and ranks the internal talent pool instantly, with a fully
+    transparent score breakdown — no black box.</p>
+  </section>
+
+  <section class="card" id="jdCard">
+    <div class="card-head">
+      <h2>Client job description</h2>
+      <label class="visually-hidden" for="sampleSelect">Load a sample JD</label>
+      <select id="sampleSelect">
+        <option value="">Sample JD…</option>
+        <option value="0">Senior React Developer — US fintech</option>
+        <option value="1">Bookkeeper / Xero Specialist — AU firm</option>
+        <option value="2">Customer Support Team Lead — US hours</option>
+      </select>
+    </div>
+    <textarea id="jdInput" rows="10" placeholder="Paste the client's job description…" spellcheck="false"></textarea>
+    <div class="jd-actions">
+      <button id="matchBtn" class="btn primary">Match candidates</button>
+      <span id="jdNotice" class="jd-notice" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card hidden" id="understoodCard" aria-live="polite">
+    <div class="card-head">
+      <h2>What I understood</h2>
+      <span class="card-hint">Remove a wrong chip with &times;, or click a nice-to-have to promote it — ranking updates instantly.</span>
+    </div>
+    <div id="noMustBanner" class="banner warn hidden">
+      <span class="dot warn-dot" aria-hidden="true"></span>
+      No must-have skills detected. Check the chips below — click a nice-to-have to promote it to must-have,
+      or rewrite the JD with a “Requirements” section.
+    </div>
+    <div class="chip-groups">
+      <div class="chip-group">
+        <h3>Must-have skills</h3>
+        <div class="chips" id="mustChips"></div>
+      </div>
+      <div class="chip-group">
+        <h3>Nice-to-have skills</h3>
+        <div class="chips" id="niceChips"></div>
+      </div>
+      <div class="chip-group">
+        <h3>Role profile</h3>
+        <div class="chips" id="profileChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hidden" id="resultsSection">
+    <div class="banner serious hidden" id="noMatchBanner">
+      <span class="dot serious-dot" aria-hidden="true"></span>
+      <strong>No strong match in the pool.</strong>&nbsp;Nobody scored above 30% for this brief — recommend
+      sourcing externally rather than forcing a placement. The full ranking below shows how far off the pool is.
+    </div>
+    <div class="podium" id="podium"></div>
+    <section class="card" id="rankCard">
+      <div class="card-head">
+        <h2>Full ranking</h2>
+        <span class="card-hint">Click a row to expand the score breakdown.</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="rankTable">
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Candidate</th>
+              <th class="num">Match</th>
+              <th class="num">Must-haves</th>
+              <th class="num">Rate&nbsp;/mo</th>
+              <th>Shift fit</th>
+            </tr>
+          </thead>
+          <tbody id="rankBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <section class="card" id="poolCard">
+    <div class="card-head wrap">
+      <h2>Talent pool</h2>
+      <span class="pool-count" id="poolCount"></span>
+      <span class="spacer"></span>
+      <label class="visually-hidden" for="poolSearch">Search the talent pool</label>
+      <input type="search" id="poolSearch" placeholder="Search name, title, skill…">
+      <button id="addCandidateBtn" class="btn primary small">Add candidate</button>
+      <button id="importBtn" class="btn secondary small">Import CSV</button>
+      <button id="exportBtn" class="btn secondary small">Export CSV</button>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table" id="poolTable">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th class="num">Yrs</th>
+            <th>Skills</th>
+            <th class="num">Rate&nbsp;/mo</th>
+            <th>Shift</th>
+            <th>English</th>
+            <th class="num">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="poolBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Concept demo for Neta Virtual Team — not an official NVT product. Built by Jeric Rulete.</p>
+  <p>All matching is deterministic, explainable keyword scoring — data lives in your browser only.
+     <button id="resetBtn" class="link-btn">Reset demo data</button></p>
+</footer>
+
+<div class="overlay hidden" id="candidateOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="candidateModalTitle">
+    <div class="modal-head">
+      <h2 id="candidateModalTitle">Add candidate</h2>
+      <button class="icon-btn" id="candidateClose" aria-label="Close dialog">&times;</button>
+    </div>
+    <form id="candidateForm">
+      <div class="form-grid">
+        <label>Full name
+          <input type="text" id="fName" required maxlength="60">
+        </label>
+        <label>Title
+          <input type="text" id="fTitle" required maxlength="80">
+        </label>
+        <label>Years of experience
+          <input type="number" id="fYears" min="0" max="40" step="1" required>
+        </label>
+        <label>Monthly rate (USD)
+          <input type="number" id="fRate" min="0" max="20000" step="50" required>
+        </label>
+        <label>Shift availability
+          <select id="fShift">
+            <option value="AU">AU hours</option>
+            <option value="US">US hours</option>
+            <option value="flex">Flexible</option>
+          </select>
+        </label>
+        <label>English level
+          <select id="fEnglish">
+            <option value="Conversational">Conversational</option>
+            <option value="Professional">Professional</option>
+            <option value="Native-like">Native-like</option>
+          </select>
+        </label>
+      </div>
+      <label class="full">One-line bio
+        <input type="text" id="fBio" maxlength="140" placeholder="e.g. Xero-certified; ran books for 12 AU trades businesses.">
+      </label>
+      <div class="skills-editor">
+        <div class="skills-editor-head">
+          <h3>Skills (with years)</h3>
+          <button type="button" class="btn secondary small" id="addSkillRow">+ Add skill</button>
+        </div>
+        <div id="skillRows"></div>
+      </div>
+      <p class="form-error hidden" id="formError" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" id="candidateCancel">Cancel</button>
+        <button type="submit" class="btn primary" id="candidateSave">Save candidate</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay hidden" id="importOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-head">
+      <h2 id="importModalTitle">Import candidates from CSV</h2>
+      <button class="icon-btn" id="importClose" aria-label="Close dialog">&times;</button>
+    </div>
+    <p class="modal-note">Expected header row (imported rows are <strong>added</strong> to the pool):</p>
+    <pre class="csv-hint">name,title,years,rate,shift,english,bio,skills</pre>
+    <p class="modal-note"><code>shift</code> = AU | US | flex &nbsp;·&nbsp; <code>english</code> = Conversational | Professional | Native-like
+    &nbsp;·&nbsp; <code>skills</code> = <code>Skill:years|Skill:years</code> (e.g. <code>Xero:5|Payroll:3</code>).
+    Fields containing commas must be double-quoted.</p>
+    <input type="file" id="importFile" accept=".csv,text/csv">
+    <p class="form-error hidden" id="importError" role="alert"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn secondary" id="importCancel">Cancel</button>
+      <button type="button" class="btn primary" id="importConfirm">Import</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
