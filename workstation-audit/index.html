@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureDesk — Workstation Compliance</title>
+  <script>document.documentElement.dataset.theme = localStorage.getItem("nvt.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="suite-link" href="../index.html" aria-label="Back to NVT Ops Suite">←<span class="lbl"> NVT Ops Suite</span></a>
+      <div class="app-title">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M12 2 4 5v6.1C4 16.2 7.4 20.4 12 22c4.6-1.6 8-5.8 8-10.9V5l-8-3z" fill="var(--accent)"/>
+          <path d="m8.4 11.8 2.5 2.6 4.7-5.2" fill="none" stroke="var(--surface)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        SecureDesk
+      </div>
+      <span class="app-tag">Concept demo</span>
+      <div class="topbar-spacer"></div>
+      <button class="btn btn-secondary" id="btn-download" type="button">
+        <span class="lbl-long">Download audit script</span><span class="lbl-short">Script</span>
+      </button>
+      <button class="btn btn-primary" id="btn-import" type="button">
+        <span class="lbl-long">Import report</span><span class="lbl-short">Import</span>
+      </button>
+      <input type="file" id="file-input" accept=".json,application/json" hidden>
+      <button class="icon-btn" id="btn-theme" type="button" aria-label="Toggle theme">
+        <svg class="icon-moon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+          <path d="M13.5 9.7A5.6 5.6 0 0 1 6.3 2.5a5.6 5.6 0 1 0 7.2 7.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+          <circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7 13 13M13 3l-1.3 1.3M4.3 11.7 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="banner" id="banner" role="alert" hidden>
+      <span id="banner-msg"></span>
+      <button class="icon-btn" id="banner-close" type="button" aria-label="Dismiss error">✕</button>
+    </div>
+
+    <section class="page-head">
+      <h1>Remote workstation compliance</h1>
+      <p class="subtitle">Client-ready security assurance for remote Philippine workstations: staff run a
+      read-only PowerShell audit on their own machine, and SecureDesk scores the fleet against a
+      10-control baseline — no agents installed, no telemetry, no data leaves the PC.</p>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Fleet summary"></section>
+
+    <div class="grid-2">
+      <section class="card chart-card">
+        <h2>Control pass rate</h2>
+        <p class="card-sub">Share of machines passing each baseline control — weakest first</p>
+        <div class="chart-box" id="chart"></div>
+        <div class="chart-tip" id="chart-tip" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2>Privacy — what the audit collects</h2>
+        <p class="privacy-line"><strong>No files, no screenshots, no browsing data — 10 configuration checks only.</strong></p>
+        <div class="privacy-cols">
+          <div>
+            <h3>Collected</h3>
+            <ul>
+              <li><svg class="pv-yes" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="m3 8.4 3.2 3.3L13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Computer name and Windows username</li>
+              <li><svg class="pv-yes" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="m3 8.4 3.2 3.3L13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Boolean / numeric results of the 10 checks (e.g. firewall on, signature age in days)</li>
+              <li><svg class="pv-yes" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="m3 8.4 3.2 3.3L13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Report timestamp</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Never collected</h3>
+            <ul>
+              <li><svg class="pv-no" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Files, documents or file names</li>
+              <li><svg class="pv-no" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Screenshots, keystrokes or browsing history</li>
+              <li><svg class="pv-no" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>USB device details — only a count of past devices</li>
+            </ul>
+          </div>
+        </div>
+        <p class="privacy-foot">The script makes no network calls. The JSON report stays on the machine until the staff member shares it with their compliance contact.</p>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Fleet machines</h2>
+          <p class="card-sub" id="fleet-sub"></p>
+        </div>
+        <button class="link-btn" id="btn-sample" type="button">Load sample report</button>
+      </div>
+      <div class="table-wrap">
+        <table class="fleet" aria-describedby="fleet-sub">
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="none"><button class="th-sort" type="button" data-key="name">Machine <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col">Staff</th>
+              <th scope="col">Client</th>
+              <th scope="col" aria-sort="none"><button class="th-sort" type="button" data-key="age">Last report <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col" aria-sort="none"><button class="th-sort" type="button" data-key="score">Score <span class="sort-ind" aria-hidden="true"></span></button></th>
+              <th scope="col">Top failing control</th>
+            </tr>
+          </thead>
+          <tbody id="fleet-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Machine details"></aside>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <footer class="foot">
+    <p>Concept demo for Neta Virtual Team — not an official NVT product. Built by Jeric Rulete.</p>
+    <button class="link-btn" id="btn-reset" type="button">Reset demo data</button>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

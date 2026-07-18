@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldenHours — Time-zone overlap planner</title>
+<script>
+  document.documentElement.dataset.theme =
+    localStorage.getItem("nvt.theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="suite-link" href="../index.html">&larr; NVT Ops Suite</a>
+    <div class="app-title">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M10 5.5 V10 L13.5 12" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      GoldenHours
+    </div>
+    <span class="app-tag">Concept demo</span>
+    <span class="spacer"></span>
+    <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="page-head">
+    <h1>Find your team's golden hours</h1>
+    <p class="subtitle">NVT connects Australian and US clients with Philippine-based staff. Scheduling across
+    Manila, Sydney and New York causes friction and meeting fatigue — GoldenHours maps the shared
+    working hours automatically and suggests meeting slots that respect everyone's day.</p>
+  </section>
+
+  <section class="card" id="gridCard">
+    <div class="card-head">
+      <h2>24-hour overlap — today</h2>
+      <label class="ref-label" for="refZone">Reference zone</label>
+      <select id="refZone" aria-label="Reference time zone"></select>
+    </div>
+    <p class="golden-summary" id="goldenSummary"></p>
+    <div class="grid-scroll">
+      <div class="tz-grid" id="tzGrid"></div>
+    </div>
+    <div class="legend" aria-hidden="false">
+      <span class="legend-item"><span class="swatch swatch-gold"></span> All available</span>
+      <span class="legend-item"><span class="swatch swatch-soft"></span> &ge;70% available</span>
+      <span class="legend-item"><span class="swatch swatch-band"></span> Working hours</span>
+      <span class="legend-item"><span class="swatch swatch-now"></span> Now</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Team roster</h2>
+      <span class="spacer"></span>
+      <button id="addMemberBtn" class="btn primary" type="button">Add member</button>
+    </div>
+
+    <form id="memberForm" class="member-form" hidden autocomplete="off">
+      <input type="hidden" id="mId">
+      <div class="form-grid">
+        <label>Name
+          <input type="text" id="mName" required maxlength="60" placeholder="e.g. Maria Santos">
+        </label>
+        <label>Role
+          <input type="text" id="mRole" maxlength="60" placeholder="e.g. Client Success Lead">
+        </label>
+        <label>Time zone
+          <select id="mTz"></select>
+        </label>
+        <label>Type
+          <select id="mType">
+            <option value="staff">Staff</option>
+            <option value="client">Client</option>
+          </select>
+        </label>
+        <label>Work start
+          <input type="time" id="mStart" value="09:00" required>
+        </label>
+        <label>Work end
+          <input type="time" id="mEnd" value="18:00" required>
+        </label>
+      </div>
+      <p class="meta">Windows may cross midnight (e.g. 22:00 &ndash; 06:00 for night-shift staff).</p>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="mSaveBtn">Save member</button>
+        <button type="button" class="btn" id="mCancelBtn">Cancel</button>
+      </div>
+    </form>
+
+    <div class="table-scroll">
+      <table id="rosterTable">
+        <thead>
+          <tr><th>Name</th><th>Role</th><th>Type</th><th>Time zone</th><th>Working hours (local)</th><th></th></tr>
+        </thead>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Meeting slot suggester</h2>
+    <p class="meta">Top 5 slots over the next 5 weekdays, ranked by attendance first, then by how many
+    people would sit outside 09:00&ndash;18:00 comfort hours.</p>
+    <div class="suggest-controls">
+      <label class="inline-label">Duration
+        <select id="sgDuration">
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+          <option value="60" selected>60 min</option>
+          <option value="90">90 min</option>
+        </select>
+      </label>
+      <label class="inline-label toggle-label">
+        <input type="checkbox" id="sgAvoid" checked>
+        Avoid before 07:00 / after 20:00 local
+      </label>
+    </div>
+    <fieldset class="attendees">
+      <legend>Required attendees</legend>
+      <div id="sgAttendees" class="attendee-list"></div>
+    </fieldset>
+    <ol id="slotList" class="slot-list"></ol>
+  </section>
+
+  <section class="card">
+    <h2>Async handoff</h2>
+    <p class="meta">Daily live overlap for each staff &rarr; client pair. Pairs with under 2 hours of
+    shared time should default to written, async-first handoffs.</p>
+    <div id="handoffGrid" class="handoff-grid"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Concept demo for Neta Virtual Team — not an official NVT product. Built by Jeric Rulete.</p>
+  <p>All times come from your browser's clock and IANA zone data (DST-aware). Data lives only in your
+  browser. <button id="resetBtn" class="linklike" type="button">Reset demo data</button></p>
+</footer>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

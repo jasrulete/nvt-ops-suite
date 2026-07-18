@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PulseHub — remote employee engagement micro-portal. Concept demo for Neta Virtual Team.">
+<title>PulseHub — NVT Ops Suite (concept demo)</title>
+<script>
+document.documentElement.dataset.theme =
+  localStorage.getItem("nvt.theme") ||
+  (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="suite-link" href="../index.html">&larr; NVT Ops Suite</a>
+    <div class="app-title">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M2 12h4.2l2.6-6.5 4.4 13 2.6-6.5H22" fill="none" stroke="var(--accent)"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      PulseHub
+    </div>
+    <span class="app-tag">Concept demo</span>
+    <div class="spacer"></div>
+    <div class="header-spark-wrap" title="Team happiness — weekly average mood, last 8 weeks">
+      <span class="spark-cap">team happiness</span>
+      <div id="header-spark" aria-label="Team happiness sparkline, last 8 weeks"></div>
+    </div>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">&#9680;</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <h1>Team pulse, without the HR suite</h1>
+    <p class="subtitle">Weekly pulse checks, peer recognition, celebrations, and anonymous feedback for
+    fully remote, outsourced teams — a lightweight way for NVT team leads to keep culture alive and catch
+    burnout early across time zones.</p>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#pulse" data-tab="pulse">Pulse</a>
+    <a href="#kudos" data-tab="kudos">Kudos</a>
+    <a href="#celebrations" data-tab="celebrations">Celebrations</a>
+    <a href="#feedback" data-tab="feedback">Feedback</a>
+  </nav>
+
+  <!-- ============ PULSE ============ -->
+  <section id="tab-pulse" class="tab-panel">
+    <div class="pulse-grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>This week's check-in</h2>
+          <label class="acting"><span>Demo: acting as</span>
+            <select id="acting-as"></select>
+          </label>
+        </div>
+        <form id="checkin-form" novalidate>
+          <fieldset>
+            <legend>How was your week?</legend>
+            <div class="mood-picker">
+              <label class="mood-btn" title="Rough"><input type="radio" name="mood" value="1" aria-label="1 — Rough"><span class="mood-face" aria-hidden="true">&#128546;</span><span class="mood-num">1</span></label>
+              <label class="mood-btn" title="Not great"><input type="radio" name="mood" value="2" aria-label="2 — Not great"><span class="mood-face" aria-hidden="true">&#128533;</span><span class="mood-num">2</span></label>
+              <label class="mood-btn" title="Okay"><input type="radio" name="mood" value="3" aria-label="3 — Okay"><span class="mood-face" aria-hidden="true">&#128528;</span><span class="mood-num">3</span></label>
+              <label class="mood-btn" title="Good"><input type="radio" name="mood" value="4" aria-label="4 — Good"><span class="mood-face" aria-hidden="true">&#128578;</span><span class="mood-num">4</span></label>
+              <label class="mood-btn" title="Great"><input type="radio" name="mood" value="5" aria-label="5 — Great"><span class="mood-face" aria-hidden="true">&#128516;</span><span class="mood-num">5</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>How likely are you to recommend NVT as a place to work?</legend>
+            <div class="enps-scale">
+              <label class="enps-seg"><input type="radio" name="enps" value="0">0</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="1">1</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="2">2</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="3">3</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="4">4</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="5">5</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="6">6</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="7">7</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="8">8</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="9">9</label>
+              <label class="enps-seg"><input type="radio" name="enps" value="10">10</label>
+            </div>
+            <div class="enps-ends"><span>Not likely</span><span>Extremely likely</span></div>
+          </fieldset>
+          <label class="field">Anything you'd like to add? <span class="opt">(optional)</span>
+            <textarea id="checkin-comment" rows="2" placeholder="Wins, blockers, how you're really doing&hellip;"></textarea>
+          </label>
+          <div class="form-row">
+            <button type="submit" id="checkin-submit" class="btn primary">Submit check-in</button>
+            <span id="checkin-note" class="form-note" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Team mood trend <span class="h2-meta">weekly average &middot; last 12 weeks</span></h2>
+        <div class="chart-scroll"><div id="mood-chart"></div></div>
+        <div id="pulse-tiles" class="tiles"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Burnout signals <span class="h2-meta">3-week mood drops &amp; low ratings</span></h2>
+      <div id="burnout-list"></div>
+    </section>
+  </section>
+
+  <!-- ============ KUDOS ============ -->
+  <section id="tab-kudos" class="tab-panel" hidden>
+    <div class="kudos-grid">
+      <div class="stack">
+        <section class="card">
+          <h2>Give kudos</h2>
+          <form id="kudos-form" novalidate>
+            <div class="form-2col">
+              <label class="field">From <span class="opt">(demo: acting as)</span>
+                <select id="kudos-from"></select>
+              </label>
+              <label class="field">To
+                <select id="kudos-to"></select>
+              </label>
+            </div>
+            <fieldset>
+              <legend>Category</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="kcat" value="Teamwork" checked><span>&#129309; Teamwork</span></label>
+                <label class="chip"><input type="radio" name="kcat" value="Above &amp; Beyond"><span>&#128640; Above &amp; Beyond</span></label>
+                <label class="chip"><input type="radio" name="kcat" value="Client Love"><span>&#128153; Client Love</span></label>
+                <label class="chip"><input type="radio" name="kcat" value="Great Idea"><span>&#129504; Great Idea</span></label>
+              </div>
+            </fieldset>
+            <label class="field">Message
+              <textarea id="kudos-message" rows="3" placeholder="What did they do? Be specific &mdash; it means more."></textarea>
+            </label>
+            <div class="form-row">
+              <button type="submit" class="btn primary">Send kudos &middot; +10 pts</button>
+              <span id="kudos-note" class="form-note" aria-live="polite"></span>
+            </div>
+          </form>
+        </section>
+        <section class="card">
+          <h2>Leaderboard <span class="h2-meta">points this month &middot; top 5</span></h2>
+          <div class="chart-scroll"><div id="leaderboard"></div></div>
+        </section>
+      </div>
+      <section class="card">
+        <h2>Kudos wall <span class="h2-meta">10 pts each</span></h2>
+        <div id="kudos-wall" class="feed"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ CELEBRATIONS ============ -->
+  <section id="tab-celebrations" class="tab-panel" hidden>
+    <div class="two-col">
+      <section class="card">
+        <h2>Coming up <span class="h2-meta">next 30 days</span></h2>
+        <div id="upcoming-list"></div>
+      </section>
+      <section class="card">
+        <h2>Recent <span class="h2-meta">past 14 days</span></h2>
+        <div id="recent-list"></div>
+      </section>
+    </div>
+    <p class="hint">Auto-generated from the team roster &mdash; birthdays &#127874; and work anniversaries &#127881;. No manual entry needed.</p>
+  </section>
+
+  <!-- ============ FEEDBACK ============ -->
+  <section id="tab-feedback" class="tab-panel" hidden>
+    <div class="feedback-grid">
+      <div class="stack">
+        <section class="card">
+          <h2>Anonymous suggestion box</h2>
+          <form id="feedback-form" novalidate>
+            <label class="field">What should we start, stop, or change?
+              <textarea id="feedback-text" rows="4" placeholder="Say it straight &mdash; nobody will know it was you."></textarea>
+            </label>
+            <p class="anon-note">&#128274; Stored without any identity &mdash; demo stores locally in your browser.</p>
+            <div class="form-row">
+              <button type="submit" class="btn primary">Send anonymously</button>
+              <span id="feedback-note" class="form-note" aria-live="polite"></span>
+            </div>
+          </form>
+        </section>
+        <section class="card">
+          <h2>How anonymity would work in production</h2>
+          <p class="note-text">Submissions would go to a server endpoint that strips IP addresses and auth
+          identity before storage, keeps no request logs linking a note to a person, and delays publishing
+          in randomized batches so timing can't identify a sender. Entries would only become visible once a
+          minimum number exist, so a lone note can't be traced. This demo simply never records who typed it.</p>
+        </section>
+      </div>
+      <section class="card">
+        <h2>Feedback inbox <span class="h2-meta">for team leads</span></h2>
+        <div id="feedback-list" class="feed"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Concept demo for Neta Virtual Team &mdash; not an official NVT product. Built by Jeric Rulete.</p>
+  <button id="reset-demo" class="btn ghost small">Reset demo data</button>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
