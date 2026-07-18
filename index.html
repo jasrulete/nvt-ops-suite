@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVT Ops Suite — Concept demos for Neta Virtual Team</title>
+<meta name="description" content="Five working concept apps solving operational pain points for offshore staffing and EOR teams. Built by Jeric Rulete.">
+<script>
+  document.documentElement.dataset.theme =
+    localStorage.getItem("nvt.theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --border: rgba(11, 11, 11, 0.10);
+    --s1: #2a78d6;
+    --s2: #1baf7a;
+    --s4: #008300;
+    --s5: #4a3aa7;
+    --s8: #eb6834;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(11,11,11,.04), 0 4px 16px rgba(11,11,11,.05);
+    --shadow-lift: 0 2px 4px rgba(11,11,11,.06), 0 12px 32px rgba(11,11,11,.10);
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --border: rgba(255, 255, 255, 0.10);
+    --s1: #3987e5;
+    --s2: #199e70;
+    --s5: #9085e9;
+    --s8: #d95926;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--page);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1140px; margin: 0 auto; padding: 0 20px;
+    height: 56px; display: flex; align-items: center; gap: 12px;
+  }
+  .wordmark { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 15px; }
+  .wordmark svg { display: block; }
+  .tag {
+    font-size: 11.5px; color: var(--ink-2);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 2px 9px; background: var(--page);
+  }
+  .spacer { flex: 1; }
+  .theme-btn {
+    background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--ink); font-size: 15px; line-height: 1;
+    width: 34px; height: 34px; cursor: pointer;
+  }
+  .theme-btn:hover { background: var(--page); }
+  .theme-btn:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 20px 72px; }
+  .hero { padding: 64px 0 40px; max-width: 720px; }
+  .hero .kicker {
+    font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--s1); margin-bottom: 14px;
+  }
+  .hero h1 { font-size: clamp(28px, 4.5vw, 42px); line-height: 1.15; font-weight: 700; letter-spacing: -0.015em; }
+  .hero p.lede { margin-top: 16px; font-size: 16px; color: var(--ink-2); max-width: 60ch; }
+  .hero .byline { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .grid {
+    display: grid; gap: 18px; margin-top: 28px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+  .app-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    display: flex; flex-direction: column; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    transition: box-shadow .15s ease, transform .15s ease;
+  }
+  .app-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+  .app-card:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+  .app-head { display: flex; align-items: center; gap: 11px; }
+  .app-icon {
+    width: 38px; height: 38px; border-radius: 10px; flex: none;
+    display: grid; place-items: center; color: #fff;
+  }
+  .app-name { font-size: 16px; font-weight: 650; }
+  .app-role { font-size: 12px; color: var(--muted); }
+  .app-problem { font-size: 13px; color: var(--ink-2); }
+  .app-feats { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-direction: column; gap: 5px; }
+  .app-feats li { font-size: 12.5px; color: var(--ink-2); padding-left: 18px; position: relative; }
+  .app-feats li::before { content: "✓"; position: absolute; left: 0; font-weight: 700; }
+  .open { margin-top: auto; padding-top: 10px; font-size: 13px; font-weight: 600; }
+  .section { margin-top: 56px; }
+  .section h2 { font-size: 20px; font-weight: 650; margin-bottom: 6px; }
+  .section > p { color: var(--ink-2); max-width: 68ch; }
+  .how {
+    margin-top: 18px; display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .how-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
+  }
+  .how-card h3 { font-size: 13.5px; font-weight: 650; margin-bottom: 4px; }
+  .how-card p { font-size: 12.5px; color: var(--ink-2); }
+  .foot {
+    border-top: 1px solid var(--border); margin-top: 64px;
+    padding: 20px; text-align: center; font-size: 12px; color: var(--muted);
+  }
+  .foot .inner { max-width: 1140px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="wordmark" aria-label="NVT Ops Suite">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="9" height="9" rx="2.5" fill="var(--s1)"/>
+        <rect x="12" y="1" width="9" height="9" rx="2.5" fill="var(--s2)"/>
+        <rect x="1" y="12" width="9" height="9" rx="2.5" fill="var(--s5)"/>
+        <rect x="12" y="12" width="9" height="9" rx="2.5" fill="var(--s8)"/>
+      </svg>
+      NVT Ops Suite
+    </span>
+    <span class="tag">Concept demos</span>
+    <span class="spacer"></span>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="kicker">Five working apps · Zero infrastructure cost</div>
+    <h1>Software concepts for the way Neta Virtual Team actually works.</h1>
+    <p class="lede">
+      Offshore staffing and EOR operations have very specific pain points —
+      time-zone friction, Philippine statutory compliance, talent matching,
+      remote-team culture, and client security assurance. Each app below is a
+      working demo aimed at one of them. Click in and try them; every screen is live.
+    </p>
+    <p class="byline">Built by Jeric Rulete with Claude Code · Not affiliated with or endorsed by Neta Virtual Team</p>
+  </section>
+
+  <section class="grid" aria-label="Apps">
+    <a class="app-card" href="timezone-sync/index.html">
+      <div class="app-head">
+        <span class="app-icon" style="background: var(--s1)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.8V10l3 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span>
+          <span class="app-name">GoldenHours</span><br>
+          <span class="app-role">Time-zone overlap planner</span>
+        </span>
+      </div>
+      <p class="app-problem">Manila, Sydney, and New York rarely share a working day. GoldenHours finds the hours they do — automatically, DST-correct.</p>
+      <ul class="app-feats">
+        <li>Live 24-hour overlap grid across the whole team</li>
+        <li>Ranked meeting-slot suggestions with everyone's local time</li>
+        <li>Async-first flags for pairs with under 2 hours of overlap</li>
+      </ul>
+      <span class="open">Open demo →</span>
+    </a>
+
+    <a class="app-card" href="payroll-ph/index.html">
+      <div class="app-head">
+        <span class="app-icon" style="background: var(--s2)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 4h13v12h-13z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 8h7M6.5 11h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span>
+          <span class="app-name">PayrollPH</span><br>
+          <span class="app-role">EOR cost &amp; compliance calculator</span>
+        </span>
+      </div>
+      <p class="app-problem">Clients think in AUD/USD; Philippine payroll runs on SSS, PhilHealth, Pag-IBIG, TRAIN tax, and 13th-month pay. This bridges the two.</p>
+      <ul class="app-feats">
+        <li>Full statutory breakdown from one salary input</li>
+        <li>True employer cost in PHP and the client's currency</li>
+        <li>Payslip view, cost-composition chart, printable summary</li>
+      </ul>
+      <span class="open">Open demo →</span>
+    </a>
+
+    <a class="app-card" href="talent-match/index.html">
+      <div class="app-head">
+        <span class="app-icon" style="background: var(--s5)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="7" cy="7.5" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M2.8 16.2c.7-2.6 2.3-3.9 4.2-3.9s3.5 1.3 4.2 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13 6.5l1.2 2.4 2.6.4-1.9 1.9.4 2.6-2.3-1.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </span>
+        <span>
+          <span class="app-name">TalentMatch</span><br>
+          <span class="app-role">JD-to-candidate ranking engine</span>
+        </span>
+      </div>
+      <p class="app-problem">Paste a client's job description; get the top three candidates from the talent pool in seconds — with a score breakdown you can defend.</p>
+      <ul class="app-feats">
+        <li>Skill parser with a "what I understood" review panel</li>
+        <li>Weighted, fully explainable 0–100 match scores</li>
+        <li>CSV import/export of the candidate pool</li>
+      </ul>
+      <span class="open">Open demo →</span>
+    </a>
+
+    <a class="app-card" href="engagement-hub/index.html">
+      <div class="app-head">
+        <span class="app-icon" style="background: var(--s8)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 16.5s-6.5-3.8-6.5-8.2A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.3c0 4.4-6.5 8.2-6.5 8.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <span>
+          <span class="app-name">PulseHub</span><br>
+          <span class="app-role">Remote engagement micro-portal</span>
+        </span>
+      </div>
+      <p class="app-problem">Culture and burnout are invisible on a fully remote team — until you measure them. Weekly pulses, kudos, celebrations, anonymous feedback.</p>
+      <ul class="app-feats">
+        <li>Mood + eNPS trend with burnout early-warning signals</li>
+        <li>Peer-to-peer kudos wall with points leaderboard</li>
+        <li>Auto birthday &amp; work-anniversary shout-outs</li>
+      </ul>
+      <span class="open">Open demo →</span>
+    </a>
+
+    <a class="app-card" href="workstation-audit/index.html">
+      <div class="app-head">
+        <span class="app-icon" style="background: var(--s4)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 3.9-2.6 6.6-6 8.2-3.4-1.6-6-4.3-6-8.2V4.7l6-2.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.4 10l1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>
+          <span class="app-name">SecureDesk</span><br>
+          <span class="app-role">Workstation compliance dashboard</span>
+        </span>
+      </div>
+      <p class="app-problem">Enterprise clients ask hard questions about remote workstations. Answer with a scored, 10-control fleet compliance picture — no agents installed.</p>
+      <ul class="app-feats">
+        <li>Read-only PowerShell audit script → JSON report import</li>
+        <li>Fleet scoring with per-control pass rates</li>
+        <li>Per-machine remediation checklists, copy-ready</li>
+      </ul>
+      <span class="open">Open demo →</span>
+    </a>
+  </section>
+
+  <section class="section">
+    <h2>How these are built</h2>
+    <p>
+      Every app is deliberately lightweight so it can be evaluated with zero setup
+      and hosted for free, forever.
+    </p>
+    <div class="how">
+      <div class="how-card">
+        <h3>Zero dependencies</h3>
+        <p>Plain HTML, CSS, and JavaScript. No frameworks, no CDNs, no build step. Each app works offline, straight from a folder.</p>
+      </div>
+      <div class="how-card">
+        <h3>Free to host</h3>
+        <p>Static files only — deploys to GitHub Pages, Netlify, or Vercel at no cost. Demo data lives in your browser's localStorage.</p>
+      </div>
+      <div class="how-card">
+        <h3>Real domain logic</h3>
+        <p>2025 PH statutory tables, DST-correct time-zone math, weighted match scoring, a working PowerShell audit script — not lorem ipsum.</p>
+      </div>
+      <div class="how-card">
+        <h3>A clear production path</h3>
+        <p>Each README outlines what the production version adds: a real backend, auth, integrations (Slack, Xero, HRIS), and an LLM layer where it earns its keep.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="inner">
+    Concept demos for Neta Virtual Team — not official NVT products. Built by Jeric Rulete.
+    Payroll figures are estimates; verify statutory tables before real-world use.
+  </div>
+</footer>
+
+<script>
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("nvt.theme", next);
+  });
+</script>
+</body>
+</html>
