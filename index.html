@@ -115,6 +115,8 @@
   .app-feats li { font-size: 12.5px; color: var(--ink-2); padding-left: 18px; position: relative; }
   .app-feats li::before { content: "✓"; position: absolute; left: 0; font-weight: 700; }
   .open { margin-top: auto; padding-top: 10px; font-size: 13px; font-weight: 600; }
+  .flagship { margin-top: 18px; max-width: 720px; }
+  .flagship .app-icon { color: var(--surface); }
   .section { margin-top: 56px; }
   .section h2 { font-size: 20px; font-weight: 650; margin-bottom: 6px; }
   .section > p { color: var(--ink-2); max-width: 68ch; }
@@ -260,6 +262,32 @@
         <li>Per-machine remediation checklists, copy-ready</li>
       </ul>
       <span class="open">Open demo →</span>
+    </a>
+  </section>
+
+  <section class="section">
+    <h2>Beyond the concepts: a full-stack build</h2>
+    <p>
+      The suite shows breadth; this shows depth — a complete production-grade
+      application with a real database, authentication, and an AI layer.
+    </p>
+    <a class="app-card flagship" href="https://nexus-crm-jer2x.vercel.app/">
+      <div class="app-head">
+        <span class="app-icon" style="background: var(--ink)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.7"/><rect x="11.3" y="2.5" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.7"/><rect x="2.5" y="11.3" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.7"/><path d="M14.4 11.3v6.2M11.3 14.4h6.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <span>
+          <span class="app-name">Nexus CRM</span><br>
+          <span class="app-role">Full-stack, live on Vercel — end to end</span>
+        </span>
+      </div>
+      <p class="app-problem">Pipeline kanban, contacts, tasks and AI insights on a real backend: Next.js server actions, Prisma + Turso, hashed sessions, role-based access, rate limiting, and a full audit log.</p>
+      <ul class="app-feats">
+        <li>One-click seeded demo — no sign-up needed</li>
+        <li>AI lead scoring, relationship summaries, follow-up drafts</li>
+        <li>Deployed free: Vercel + Turso, open source on GitHub</li>
+      </ul>
+      <span class="open">Open the live demo →</span>
     </a>
   </section>
 
